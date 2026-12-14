@@ -239,14 +239,19 @@ function chainBlock(r) {
   return h;
 }
 function scoreInk(v) { return v >= 8 ? "#1e4d2b" : v >= 6 ? "#3f7f4f" : v >= 4 ? "#7f7f7f" : "#a00000"; }
-function trendHtml(r) {
-  var t = r.score_trend || [];
-  if (t.length < 2) return "";
-  var ch = r.score_change || 0, up = ch >= 0.3, dn = ch <= -0.3, sep = '<span style="color:#b0b0b0"> › </span>', past = [];
-  for (var i = 0; i < t.length - 1; i++) past.push('<span style="color:' + scoreInk(t[i][1]) + '">' + t[i][1].toFixed(1) + "</span>");
-  return '<br><span class="trend" title="' + t.map(function (x) { return x[0] + " " + x[1].toFixed(1); }).join(" → ") + '">'
-    + past.join(sep) + sep + '<b style="color:' + (up ? "#1e6b30" : dn ? "#a00000" : "#666") + '">' + (up ? "▲" : dn ? "▼" : "●")
-    + (ch > 0 ? "+" : "") + ch.toFixed(1) + "</b></span>";
+function scoreCell(r) {
+  var t = r.score_trend || [], f = r.formula_score;
+  if (t.length < 2) return '<b style="font-size:14px">' + f.toFixed(1) + "</b>";
+  var ch = r.score_change || 0, up = ch >= 0.3, dn = ch <= -0.3, h = "";
+  for (var i = 0; i < t.length; i++) {
+    var last = i === t.length - 1, v = t[i][1];
+    h += '<span style="display:inline-block;text-align:center;margin:0 3px;vertical-align:bottom">'
+      + (last ? '<b style="font-size:14px;color:#000">' + v.toFixed(1) + "</b>"
+              : '<span style="font-size:11px;color:' + scoreInk(v) + '">' + v.toFixed(1) + "</span>")
+      + '<br><span style="font-size:8.5px;color:' + (last ? "#000;font-weight:bold" : "#888") + '">' + esc(t[i][0]) + "</span></span>";
+  }
+  return h + '<br><span style="font-size:10px"><b style="color:' + (up ? "#1e6b30" : dn ? "#a00000" : "#666") + '">'
+    + (up ? "▲" : dn ? "▼" : "●") + (ch > 0 ? "+" : "") + ch.toFixed(1) + '</b><span style="color:#888"> since ' + esc(t[0][0]) + "</span></span>";
 }
 function pctTxt(p) { return (p === null || p === undefined) ? "&ndash;" : (p > 0 ? "+" : "") + (Math.abs(p) >= 10 || p % 1 === 0 ? Math.round(p) : p.toFixed(1)) + "%"; }
 function valBg(p) { return (p === null || p === undefined) ? "#ffffff" : p <= -20 ? "#a9d08e" : p <= -5 ? "#c6efce" : p < 5 ? "#ededed" : p < 20 ? "#ffeb9c" : "#ffc7ce"; }
@@ -417,7 +422,7 @@ function render() {
       + '<td class="c n">' + r.rank + '</td><td class="n"><b>' + esc(r._company) + (open[r._company] ? " ▾" : " ▸") + '</b>'
       + (r.sector_rank ? '<br><span class="srank">#' + esc(r.sector_rank) + ' in sector</span>' : '') + '</td>'
       + '<td class="n">' + esc(r._sector) + '</td><td class="c" style="background:' + (r.is_current ? "#fff" : "#ffeb9c") + '">' + esc(qs.length ? qs[0] + "–" + qs[qs.length - 1] : "") + "</td>"
-      + oddsCell(r) + '<td class="c" style="background:' + scoreBg(r.formula_score) + '"><b>' + r.formula_score.toFixed(1) + "</b>" + trendHtml(r) + "</td>"
+      + oddsCell(r) + '<td class="c" style="background:' + scoreBg(r.formula_score) + '">' + scoreCell(r) + "</td>"
       + '<td class="c" style="background:' + scoreBg(r.conviction_score) + '">' + r.conviction_score + (Math.abs(r.score_gap) >= GAP ? " &#9670;" : "") + "</td>"
       + cell(r.overall_signal, "overall_signal", "c").replace(">" + esc(r.overall_signal), "><b>" + esc(r.overall_signal) + "</b>")
       + cell(r.cycle_stage, "cycle_stage") + cell(r.guidance_direction, "guidance_direction") + cell(r.demand_trend, "demand_trend")
