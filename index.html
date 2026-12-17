@@ -391,31 +391,8 @@ function detail(r) {
     + sbox("Cycle", esc(r.cycle_stage || "-"), bg("cycle_stage", r.cycle_stage))
     + sbox("Mgmt tone", esc(r.tone_shift || "-"), bg("tone_shift", r.tone_shift))
     + "</div>";
-  h += '<div class="sec">Guidance, demand, margins - and the evidence</div><table class="inner" style="margin-top:6px"><tr><th>Area</th><th>Call</th><th>Evidence</th></tr>';
-  var d = [["Guidance", r.guidance_direction, "guidance_direction", r.guidance_detail],
-           ["Demand", r.demand_trend, "demand_trend", r.demand_detail],
-           ["Margins", r.margin_trend, "margin_trend", r.margin_detail],
-           ["Capacity / capex", r.capacity_signal, "capacity_signal", r.capacity_detail],
-           ["Delivery vs promises", r.credibility, "credibility", r.credibility_detail]];
-  for (x = 0; x < d.length; x++) h += "<tr><td><b>" + d[x][0] + "</b></td>" + cell(d[x][1], d[x][2], "c") + '<td class="w">' + esc(d[x][3]) + "</td></tr>";
-  h += '<tr><td><b>Early-cycle evidence</b></td><td></td><td class="w">' + bullets(r.early_cycle_evidence) + "</td></tr>";
-  h += '<tr><td><b>Triggers to watch</b></td><td></td><td class="w">' + bullets(r.triggers) + "</td></tr>";
-  h += '<tr><td><b>Red flags</b></td><td style="background:' + (r.red_flags && r.red_flags.length ? "#fef3c7" : "#fff") + '"></td><td class="w">' + bullets(r.red_flags) + "</td></tr>";
-  h += '<tr><td><b>What analysts pressed on</b></td><td></td><td class="w">' + esc(r.analyst_concerns) + "</td></tr>";
-  if (r.questions_for_mgmt && r.questions_for_mgmt.length) h += '<tr><td><b>Questions for the next meeting</b></td><td></td><td class="w">' + bullets(r.questions_for_mgmt) + "</td></tr>";
-  h += '<tr><td><b>Key quote (latest call)</b></td><td></td><td class="w"><i>&ldquo;' + esc(r.key_quote) + "&rdquo;</i></td></tr>";
-  if (r._deck) h += '<tr><td><b>From the presentation</b><br>' + esc(r._deck) + '</td><td></td><td class="w">' + bullets(r.deck_findings) + "</td></tr>";
-  h += "</table>";
   var segm = segBlock(r) + geoBlock(r);
   if (segm) h += '<div style="margin-top:10px">' + segm + "</div>";
-  var gt = r.guidance_tracker || [], SC = {"Ahead":"#bbf7d0","Raised":"#bbf7d0","Achieved":"#dcfce7","On track":"#dcfce7","Behind":"#fef3c7","Missed":"#fee2e2","Withdrawn":"#fee2e2"};
-  if (gt.length) {
-    h += '<div class="sec">Promises vs delivery</div><table class="inner gt" style="margin-bottom:6px"><tr><th>Said</th><th>What management promised</th><th>Status</th><th>Where it stands now</th></tr>';
-    for (var gi = 0; gi < gt.length; gi++)
-      h += '<tr><td class="c">' + esc(gt[gi].said_in) + '</td><td>' + esc(gt[gi].promise) + '</td><td class="c" style="background:'
-         + (SC[gt[gi].status] || "#fff") + '"><b>' + esc(gt[gi].status) + '</b></td><td>' + esc(gt[gi].latest) + '</td></tr>';
-    h += '</table>';
-  }
   var km = r.key_metrics || [], TC = {"Improving":"#dcfce7","Stable":"#f1f5f9","Worsening":"#fee2e2","Mixed":"#fef3c7"},
       TA = {"Improving":"\u25B2 ","Worsening":"\u25BC "};
   if (km.length) {
@@ -444,6 +421,29 @@ function detail(r) {
     h += "</tr>";
   }
   h += '</table>';
+  var gt = r.guidance_tracker || [], SC = {"Ahead":"#bbf7d0","Raised":"#bbf7d0","Achieved":"#dcfce7","On track":"#dcfce7","Behind":"#fef3c7","Missed":"#fee2e2","Withdrawn":"#fee2e2"};
+  if (gt.length) {
+    h += '<div class="sec">Promises vs delivery</div><table class="inner gt" style="margin-bottom:6px"><tr><th>Said</th><th>What management promised</th><th>Status</th><th>Where it stands now</th></tr>';
+    for (var gi = 0; gi < gt.length; gi++)
+      h += '<tr><td class="c">' + esc(gt[gi].said_in) + '</td><td>' + esc(gt[gi].promise) + '</td><td class="c" style="background:'
+         + (SC[gt[gi].status] || "#fff") + '"><b>' + esc(gt[gi].status) + '</b></td><td>' + esc(gt[gi].latest) + '</td></tr>';
+    h += '</table>';
+  }
+  h += '<div class="sec">Guidance, demand, margins - and the evidence</div><table class="inner" style="margin-top:6px"><tr><th>Area</th><th>Call</th><th>Evidence</th></tr>';
+  var d = [["Guidance", r.guidance_direction, "guidance_direction", r.guidance_detail],
+           ["Demand", r.demand_trend, "demand_trend", r.demand_detail],
+           ["Margins", r.margin_trend, "margin_trend", r.margin_detail],
+           ["Capacity / capex", r.capacity_signal, "capacity_signal", r.capacity_detail],
+           ["Delivery vs promises", r.credibility, "credibility", r.credibility_detail]];
+  for (x = 0; x < d.length; x++) h += "<tr><td><b>" + d[x][0] + "</b></td>" + cell(d[x][1], d[x][2], "c") + '<td class="w">' + esc(d[x][3]) + "</td></tr>";
+  h += '<tr><td><b>Early-cycle evidence</b></td><td></td><td class="w">' + bullets(r.early_cycle_evidence) + "</td></tr>";
+  h += '<tr><td><b>Triggers to watch</b></td><td></td><td class="w">' + bullets(r.triggers) + "</td></tr>";
+  h += '<tr><td><b>Red flags</b></td><td style="background:' + (r.red_flags && r.red_flags.length ? "#fef3c7" : "#fff") + '"></td><td class="w">' + bullets(r.red_flags) + "</td></tr>";
+  h += '<tr><td><b>What analysts pressed on</b></td><td></td><td class="w">' + esc(r.analyst_concerns) + "</td></tr>";
+  if (r.questions_for_mgmt && r.questions_for_mgmt.length) h += '<tr><td><b>Questions for the next meeting</b></td><td></td><td class="w">' + bullets(r.questions_for_mgmt) + "</td></tr>";
+  h += '<tr><td><b>Key quote (latest call)</b></td><td></td><td class="w"><i>&ldquo;' + esc(r.key_quote) + "&rdquo;</i></td></tr>";
+  if (r._deck) h += '<tr><td><b>From the presentation</b><br>' + esc(r._deck) + '</td><td></td><td class="w">' + bullets(r.deck_findings) + "</td></tr>";
+  h += "</table>";
   var mk = mktBlock(r);
   if (mk) h += '<div class="sec">Price and valuation</div>' + mk;
   return h;
