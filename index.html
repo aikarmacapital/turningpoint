@@ -161,17 +161,34 @@ th .sa {font-size:10px; color:#cbd5e1;}
 .tp-tag {font-size:12px; opacity:.85; font-style:italic;}
 .tp-ed {margin-left:auto; text-align:right; font-size:12px; line-height:1.4;}
 .tp-foot {border-top:2px solid #1E4D2B; margin-top:18px; padding-top:6px; color:#404040; font-size:11px;}
+/* header band holds the summary and the quick filters (like the Tailwind page) */
+.tp-bar {flex-wrap:wrap; background:linear-gradient(110deg, #123d22 0%, #1E4D2B 45%, #0f766e 100%); padding-bottom:12px;}
+.tp-in {width:100%; margin-top:6px;}
+.tp-in #sub {color:#e2e8f0; font-size:12.5px; margin:0 0 8px 0;}
+.tp-in #sub b {color:#fff;}
+.tp-in #chips {margin:0;}
+.tp-in .crow b {color:#bbf7d0; min-width:78px;}
+.tp-in .chip {background:rgba(255,255,255,.10); color:#fff; border-color:rgba(255,255,255,.35); font-size:12.5px; padding:1px 11px; line-height:1.7;}
+.tp-in .chip:hover {background:rgba(255,255,255,.22);}
+.tp-in .chip.on {background:#fff; color:#14532d; border-color:#fff; font-weight:600;}
+.tp-in .chip i {color:rgba(255,255,255,.65);} .tp-in .chip.on i {color:#64748b;}
+.tp-in .csel {background:#fff; border-color:#fff;} .tp-in .csel:disabled {opacity:.55;}
+.tp-bar img {cursor:pointer;}
+#tpTop {position:fixed; right:16px; bottom:18px; z-index:40; width:44px; height:44px; border-radius:50%; border:2px solid #fff;
+        box-shadow:0 2px 8px rgba(0,0,0,.3); cursor:pointer; display:none; overflow:hidden; background:#1E4D2B;}
+#tpTop img {width:100%; height:100%; display:block;}
 @media (max-width: 760px) {
   .tp-bar {margin:-8px -8px 10px -8px; padding:10px 10px 8px 10px; flex-wrap:wrap;}
+  .tp-in .crow b {display:block; margin-top:4px;}
   .tp-name {font-size:19px;} .tp-ed {margin-left:0; text-align:left; width:100%;}
 }
 </style></head><body>
-<div class="tp-bar"><img src="icon-192.png" alt=""><div><div class="tp-name">Turning Point</div><div class="tp-tag">Spotting the turn before the numbers do</div></div><div class="tp-ed"><b>Q2FY27 edition</b><br>updated 17 Dec 2026<br><a href="performance.html" style="color:#fff">Price performance &rarr;</a></div></div><h1 style="font-size:15px">Earnings-call screen</h1>
+<div class="tp-bar" id="tpBar"><img src="icon-192.png" alt="" title="Clear all filters and go to the top" id="tpHome"><div><div class="tp-name">Turning Point</div><div class="tp-tag">Spotting the turn before the numbers do</div></div><div class="tp-ed"><b>Q2FY27 edition</b><br>updated 17 Dec 2026<br><a href="performance.html" style="color:#fff">Price performance &rarr;</a></div><div class="tp-in" id="tpIn"></div></div>
 <div class="sub" id="sub"></div>
 <div class="bar">
  <label>Signal<select id="fSignal"><option value="">All</option></select></label>
  <label>Min formula score<select id="fScore"><option value="0">Any</option><option>4</option><option>6</option><option>8</option></select></label>
- <label>Company<input id="fName" type="text" placeholder="type to search" size="18"></label>
+ <label>Search<input id="fName" type="text" placeholder="company, sector or sub-sector" size="26"></label>
  <span id="count"></span>
 </div>
 <div id="chips"></div>
@@ -356,7 +373,7 @@ var sectors = []; for (i = 0; i < DATA.length; i++) if (DATA[i]._sector && secto
 sectors.sort();
 // ---- click-to-filter buttons (same idea as the Tailwind report): lists (any of the ones picked), sector, sub-sector
 var CHIP = {lists: {}, sector: "", sub: "", action: ""};
-var LISTS = ["Universe", "Karma Fund", "Watchlist", "Nifty 500", "Nifty 500 only"];
+var LISTS = ["Universe", "Karma Fund", "Watchlist", "Nifty 500"];
 function inList(r, l) { var t = r._list || ""; return l === "Nifty 500 only" ? t === "Nifty 500" : (" + " + t + " + ").indexOf(" + " + l + " + ") >= 0; }
 function chipOk(r, skip) {
   var ls = Object.keys(CHIP.lists);
@@ -486,7 +503,7 @@ function render() {
   var rows = [];
   for (var i = 0; i < DATA.length; i++) { var r = DATA[i];
     if (!chipOk(r)) continue; if (fg && r.overall_signal !== fg) continue;
-    if (r.formula_score < fm) continue; if (fn && r._company.toLowerCase().indexOf(fn) < 0) continue;
+    if (r.formula_score < fm) continue; if (fn && (r._company + " | " + (r._sector || "") + " | " + (r._subsector || "")).toLowerCase().indexOf(fn) < 0) continue;
     rows.push(r); }
   rows.sort(function (a, b) {
     var x, y;
@@ -545,8 +562,7 @@ for (i = 0; i < DATA.length; i++) counts[DATA[i].overall_signal] = (counts[DATA[
 for (i = 0; i < ORDER.length; i++) if (counts[ORDER[i]]) parts.push(ORDER[i] + ": " + counts[ORDER[i]]);
 var ac = {}; for (i = 0; i < DATA.length; i++) if (DATA[i].action) ac[DATA[i].action] = (ac[DATA[i].action] || 0) + 1;
 document.getElementById("sub").innerHTML = DATA.length + " companies &nbsp;·&nbsp; prepared 17 Dec 2026 &nbsp;·&nbsp; " + parts.join(" &nbsp;·&nbsp; ")
-  + "<br><b>Action:</b> " + ["Buy", "Watch", "Sell", "Avoid"].filter(function (a) { return ac[a]; }).map(function (a) { return '<span class="act" style="' + ACT[a] + ';min-width:0;font-size:11px">' + a + "</span> " + ac[a]; }).join(" &nbsp; ")
-  + (TWASOF ? ' &nbsp;·&nbsp; Tailwind prices up to ' + esc(TWASOF) : "");
+  + (TWASOF ? ' &nbsp;·&nbsp; Tailwind prices up to ' + esc(TWASOF) : "");   // Buy/Watch/Avoid counts are on the Action buttons
 render();
 </script><script>
 (function () {
@@ -664,4 +680,21 @@ render();
     var n = window.innerWidth <= 760; if (n !== lastNarrow) { lastNarrow = n; render(); } });
   render();
 })();
-</script><div class="tp-foot">Karma Capital · Internal research · Not investment advice</div></body></html>
+</script><div class="tp-foot">Karma Capital · Internal research · Not investment advice</div><div id="tpTop" title="Back to top"><img src="icon-192.png" alt="Top"></div>
+<script>
+(function () {                          // summary + quick filters go into the header band; icon = back to top
+  var box = document.getElementById("tpIn"), sub = document.getElementById("sub"), chips = document.getElementById("chips");
+  if (box && sub) box.appendChild(sub);
+  if (box && chips) box.appendChild(chips);
+  var top = document.getElementById("tpTop"), home = document.getElementById("tpHome");
+  var up = function () { window.scrollTo({top: 0, behavior: "smooth"}); };
+  if (top) { top.onclick = up;
+    window.addEventListener("scroll", function () { top.style.display = window.scrollY > 500 && !document.getElementById("mSheet") || (window.scrollY > 500 && document.getElementById("mSheet").style.display !== "block") ? "block" : "none"; }); }
+  if (home) home.onclick = function () {
+    try { CHIP.lists = {}; CHIP.sector = ""; CHIP.sub = ""; CHIP.action = "";
+          ["fSignal", "fName"].forEach(function (k) { var e = document.getElementById(k); if (e) e.value = ""; });
+          var f = document.getElementById("fScore"); if (f) f.value = "0";
+          drawChips(); render(); } catch (e) {}
+    up(); };
+})();
+</script></body></html>
