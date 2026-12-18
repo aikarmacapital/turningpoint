@@ -734,6 +734,24 @@ render();
   window.addEventListener("scroll", syncHdr); window.addEventListener("resize", function () { fx._key = ""; syncHdr(); });
   if (typeof render === "function") { var _r = render; render = function () { _r.apply(this, arguments); fx._key = ""; syncHdr(); }; }
   syncHdr();
+  // browser / phone Back button closes an opened company (the "Back to list" link still works too)
+  var wasOpen = false, skipPop = false;
+  function openDet() { return document.querySelector("#body tr.det"); }
+  var closing = false;
+  function trackDet() {
+    if (closing) return;
+    var now = !!openDet();
+    if (now && !wasOpen) { try { history.pushState({tpDet: 1}, ""); } catch (e) {} }
+    else if (!now && wasOpen && history.state && history.state.tpDet) { skipPop = true; history.back(); }
+    wasOpen = now;
+  }
+  if (typeof render === "function") { var _r2 = render; render = function () { _r2.apply(this, arguments); trackDet(); }; }
+  window.addEventListener("popstate", function () {
+    if (skipPop) { skipPop = false; return; }
+    var d, n = 0; closing = true;                                     // close every opened company
+    while ((d = openDet()) && d.previousElementSibling && n++ < 60) d.previousElementSibling.click();
+    closing = false; wasOpen = false;
+  });
   if (home) home.onclick = function () {
     try { CHIP.lists = {}; CHIP.sector = ""; CHIP.sub = ""; CHIP.action = "";
           ["fSignal", "fName"].forEach(function (k) { var e = document.getElementById(k); if (e) e.value = ""; });
