@@ -209,7 +209,7 @@ var COL = {"overall_signal": {"Early-cycle opportunity": "#bbf7d0", "Improving":
 var ARROW = {"Raised": "▲ ", "First given": "● ", "Lowered": "▼ ", "Withdrawn": "▼ ", "Accelerating": "▲ ", "Slowing": "▼ ", "Expanding": "▲ ", "Contracting": "▼ ", "More confident": "▲ ", "More cautious": "▼ "};
 var ORDER = ["Early-cycle opportunity", "Improving", "Steady compounder", "Stable / no change", "Deteriorating", "Avoid"];
 var RANK_BY = "final", GAP = 2, NEWEST = "Q2FY27", TWASOF = "11 Dec 2026";
-var COLS = [["#","rank","c"],["Action","action","c"],["Company","_company",""],["Quarters","q","c"],
+var COLS = [["#","rank","c"],["Action","tw_score","c"],["Company","_company",""],["Quarters","q","c"],
  ["Surprise prob.","surprise_pct","c"],["Score","formula_score","c"],["Signal","overall_signal","c"],
  ["Valuation vs 5Y avg","val_pe5","c"],["What changed (latest call vs earlier)","what_changed","w"]];
 var sortKey = "rank", sortAsc = true, open = {};
@@ -528,7 +528,7 @@ function render() {
     else if (sortKey === "surprise_pct") { x = -(a.surprise_pct === null || a.surprise_pct === undefined ? -1 : a.surprise_pct);
                                             y = -(b.surprise_pct === null || b.surprise_pct === undefined ? -1 : b.surprise_pct); }
     else if (sortKey === "q") { x = (a._quarters || []).join(); y = (b._quarters || []).join(); }
-    else if (sortKey === "px_move" || sortKey === "px_runup" || sortKey === "val_pe5" || sortKey === "final_score" || sortKey === "market_score" || sortKey === "mcap_cr") {
+    else if (sortKey === "px_move" || sortKey === "px_runup" || sortKey === "val_pe5" || sortKey === "final_score" || sortKey === "market_score" || sortKey === "mcap_cr" || sortKey === "tw_score") {
       var na = a[sortKey] === null || a[sortKey] === undefined, nb = b[sortKey] === null || b[sortKey] === undefined;
       if (na || nb) return na === nb ? 0 : na ? 1 : -1;               // blanks always at the bottom
       x = -a[sortKey]; y = -b[sortKey]; }
@@ -603,8 +603,8 @@ render();
   // ---- sort arrows on the headings + "Sort by" box (phone) + short "What changed" on phone ----
   var NAMES = {rank: "Ranking", surprise_pct: "Earnings surprise probability", score_change: "Score change (most improved first)", formula_score: "Formula score", conviction_score: "AI score", _company: "Company",
                q: "Latest quarter", overall_signal: "Ranking", _sector: "Sector", what_changed: "What changed",
-               px_move: "Result-day move", px_runup: "1Y run-up", val_pe5: "P/E vs own 5Y average", market_score: "Unpriced", final_score: "Final score", action: "Action", mcap_cr: "Market cap"};
-  var NUMERIC = {formula_score: 1, conviction_score: 1, surprise_pct: 1, score_change: 1, px_move: 1, px_runup: 1, val_pe5: 1, market_score: 1, final_score: 1, mcap_cr: 1};          // these sort high -> low on the first tap
+               px_move: "Result-day move", px_runup: "1Y run-up", val_pe5: "P/E vs own 5Y average", market_score: "Unpriced", final_score: "Final score", action: "Action", mcap_cr: "Market cap", tw_score: "Tailwind score"};
+  var NUMERIC = {formula_score: 1, conviction_score: 1, surprise_pct: 1, score_change: 1, px_move: 1, px_runup: 1, val_pe5: 1, market_score: 1, final_score: 1, mcap_cr: 1, tw_score: 1};          // these sort high -> low on the first tap
   function dirText(k, asc) {
     if (k === "rank" || k === "overall_signal") return "best first";
     if (NUMERIC[k]) return asc ? "high → low" : "low → high";
@@ -627,6 +627,8 @@ render();
     + '<option value="conviction_score|1">AI score: high → low</option>'
     + '<option value="conviction_score|0">AI score: low → high</option>'
     + '<option value="action|1">Action: Buy first</option>'
+    + '<option value="tw_score|1">Tailwind score: highest first</option>'
+    + '<option value="tw_score|0">Tailwind score: lowest first</option>'
     + '<option value="mcap_cr|1">Market cap: largest first</option>'
     + '<option value="mcap_cr|0">Market cap: smallest first</option>'
     + '<option value="final_score|1">Final score: high → low</option>'
