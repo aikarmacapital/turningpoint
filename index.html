@@ -178,6 +178,11 @@ th .sa {font-size:10px; color:#cbd5e1;}
 .tp-in .chip i {color:rgba(255,255,255,.65);} .tp-in .chip.on i {color:#64748b;}
 .tp-in .csel {background:#fff; border-color:#fff;} .tp-in .csel:disabled {opacity:.55;}
 .tp-bar img {cursor:pointer;}
+#fixHdr {position:fixed; top:0; z-index:30; display:none; box-shadow:0 2px 6px rgba(0,0,0,.25);}
+#fixHdr th {position:static !important; background:#1e293b; color:#fff; font-weight:600; border:1px solid #1e293b; border-right-color:#334155;
+            padding:8px 8px; text-align:left; vertical-align:bottom; cursor:pointer; white-space:nowrap; overflow:hidden; box-sizing:border-box;}
+#fixHdr th.sorted {background:#334155;}
+@media (max-width: 760px) { #fixHdr th {padding:6px 4px; white-space:normal; font-size:11.5px;} }
 #tpTop {position:fixed; right:16px; bottom:18px; z-index:40; width:44px; height:44px; border-radius:50%; border:2px solid #fff;
         box-shadow:0 2px 8px rgba(0,0,0,.3); cursor:pointer; display:none; overflow:hidden; background:#1E4D2B;}
 #tpTop img {width:100%; height:100%; display:block;}
@@ -708,6 +713,27 @@ render();
   var up = function () { window.scrollTo({top: 0, behavior: "smooth"}); };
   if (top) { top.onclick = up;
     window.addEventListener("scroll", function () { top.style.display = window.scrollY > 500 && !document.getElementById("mSheet") || (window.scrollY > 500 && document.getElementById("mSheet").style.display !== "block") ? "block" : "none"; }); }
+  // table heading that always stays at the top while scrolling (works even where the browser's sticky heading doesn't)
+  var tbl = document.getElementById("tbl"), fx = document.createElement("div"); fx.id = "fixHdr";
+  document.body.appendChild(fx);
+  function syncHdr() {
+    if (!tbl || (document.getElementById("mSheet") || {}).style && document.getElementById("mSheet").style.display === "block") { fx.style.display = "none"; return; }
+    var th = tbl.tHead, r = tbl.getBoundingClientRect(), hh = th ? th.getBoundingClientRect().height : 0;
+    if (!th || r.top >= 0 || r.bottom < hh + 40) { fx.style.display = "none"; return; }
+    var cells = th.rows[0].cells, key = Array.prototype.map.call(cells, function (c) { return c.outerHTML + c.offsetWidth; }).join("");
+    if (fx._key !== key) {
+      fx._key = key;
+      var h = '<table style="border-collapse:collapse;table-layout:fixed;width:' + r.width + 'px"><thead><tr>';
+      for (var i = 0; i < cells.length; i++)
+        h += cells[i].outerHTML.replace(/^<th/, '<th data-i="' + i + '" style="width:' + cells[i].getBoundingClientRect().width + 'px;' + (cells[i].offsetParent ? "" : "display:none;") + '"');
+      fx.innerHTML = h + "</tr></thead></table>";
+      Array.prototype.forEach.call(fx.getElementsByTagName("th"), function (c) { c.onclick = function () { cells[+this.getAttribute("data-i")].click(); }; });
+    }
+    fx.style.left = r.left + "px"; fx.style.display = "block";
+  }
+  window.addEventListener("scroll", syncHdr); window.addEventListener("resize", function () { fx._key = ""; syncHdr(); });
+  if (typeof render === "function") { var _r = render; render = function () { _r.apply(this, arguments); fx._key = ""; syncHdr(); }; }
+  syncHdr();
   if (home) home.onclick = function () {
     try { CHIP.lists = {}; CHIP.sector = ""; CHIP.sub = ""; CHIP.action = "";
           ["fSignal", "fName"].forEach(function (k) { var e = document.getElementById(k); if (e) e.value = ""; });
