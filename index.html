@@ -194,7 +194,7 @@ th .sa {font-size:10px; color:#cbd5e1;}
 </style></head><body>
 <div class="tp-bar" id="tpBar"><img src="icon-192.png" alt="" title="Clear all filters and go to the top" id="tpHome"><div><div class="tp-name">Turning Point</div><div class="tp-tag">Spotting the turn before the numbers do</div></div><div class="tp-ed"><b>Q2FY27 edition</b><br>updated 29 Dec 2026<br><a href="performance.html" style="color:#fff">Price performance &rarr;</a><br><a href="readacross.html" style="color:#fff">Read-across &rarr;</a></div><div class="tp-in" id="tpIn"></div></div><div id="tpLate" style="display:none;background:#fee2e2;color:#991b1b;border:1px solid #991b1b;padding:6px 10px;margin:0 0 8px 0;font-size:13px"></div>
 <script>(function () {
-  var W = [["2026-01-15", "2026-02-25"], ["2026-04-15", "2026-06-09"], ["2026-07-15", "2026-08-25"], ["2026-10-15", "2026-11-25"], ["2027-01-15", "2027-02-25"], ["2027-04-15", "2027-06-09"], ["2027-07-15", "2027-08-25"], ["2027-10-15", "2027-11-25"]], P = 1798531996800, n = new Date(Date.now() + 19800000), p = new Date(P + 19800000), d = n.toISOString().slice(0, 10);
+  var W = [["2026-01-15", "2026-02-25"], ["2026-04-15", "2026-06-09"], ["2026-07-15", "2026-08-25"], ["2026-10-15", "2026-11-25"], ["2027-01-15", "2027-02-25"], ["2027-04-15", "2027-06-09"], ["2027-07-15", "2027-08-25"], ["2027-10-15", "2027-11-25"]], P = 1798532333730, n = new Date(Date.now() + 19800000), p = new Date(P + 19800000), d = n.toISOString().slice(0, 10);
   var due = Date.parse(d + "T02:00:00Z"), on = W.some(function (x) { return d >= x[0] && d <= x[1]; });
   if (on && n.getUTCHours() >= 8 && p.getTime() < due) {
     var e = document.getElementById("tpLate"); e.style.display = "block";
