@@ -194,7 +194,7 @@ th .sa {font-size:10px; color:#cbd5e1;}
 </style></head><body>
 <div class="tp-bar" id="tpBar"><img src="icon-192.png" alt="" title="Clear all filters and go to the top" id="tpHome"><div><div class="tp-name">Turning Point</div><div class="tp-tag">Spotting the turn before the numbers do</div></div><div class="tp-ed"><b>Q2FY27 edition</b><br>updated 29 Dec 2026<br><a href="performance.html" style="color:#fff">Price performance &rarr;</a><br><a href="readacross.html" style="color:#fff">Read-across &rarr;</a></div><div class="tp-in" id="tpIn"></div></div><div id="tpLate" style="display:none;background:#fee2e2;color:#991b1b;border:1px solid #991b1b;padding:6px 10px;margin:0 0 8px 0;font-size:13px"></div>
 <script>(function () {
-  var W = [["2026-01-15", "2026-02-25"], ["2026-04-15", "2026-06-09"], ["2026-07-15", "2026-08-25"], ["2026-10-15", "2026-11-25"], ["2027-01-15", "2027-02-25"], ["2027-04-15", "2027-06-09"], ["2027-07-15", "2027-08-25"], ["2027-10-15", "2027-11-25"]], P = 1798531711383, n = new Date(Date.now() + 19800000), p = new Date(P + 19800000), d = n.toISOString().slice(0, 10);
+  var W = [["2026-01-15", "2026-02-25"], ["2026-04-15", "2026-06-09"], ["2026-07-15", "2026-08-25"], ["2026-10-15", "2026-11-25"], ["2027-01-15", "2027-02-25"], ["2027-04-15", "2027-06-09"], ["2027-07-15", "2027-08-25"], ["2027-10-15", "2027-11-25"]], P = 1798531996800, n = new Date(Date.now() + 19800000), p = new Date(P + 19800000), d = n.toISOString().slice(0, 10);
   var due = Date.parse(d + "T02:00:00Z"), on = W.some(function (x) { return d >= x[0] && d <= x[1]; });
   if (on && n.getUTCHours() >= 8 && p.getTime() < due) {
     var e = document.getElementById("tpLate"); e.style.display = "block";
@@ -425,7 +425,7 @@ function fill(id, values) { var s = document.getElementById(id); for (var i = 0;
 var sectors = []; for (i = 0; i < DATA.length; i++) if (DATA[i]._sector && sectors.indexOf(DATA[i]._sector) < 0) sectors.push(DATA[i]._sector);
 sectors.sort();
 // ---- click-to-filter buttons (same idea as the Tailwind report): lists (any of the ones picked), sector, sub-sector
-var PVL = [], PVS = {}, TWLIVE = null;                  // filled only after the password
+var PVL = [], PVS = {}, PVF = {}, TWLIVE = null;                  // filled only after the password
 var CHIP = {lists: {}, sector: "", sub: "", action: "", flag: "", fresh: ""};
 var LASTRUN = "", TODAY = "2026-12-29";                    // newest analysis date on the page = the latest run
 for (i = 0; i < DATA.length; i++) if ((DATA[i].new_on || "") > LASTRUN) LASTRUN = DATA[i].new_on;
@@ -681,7 +681,7 @@ var PV={b:function(s){return Uint8Array.from(atob(s),function(c){return c.charCo
    m.textContent="Checking...";PV.key(px,i.value).then(function(k){return PV.open(px,k).then(function(x){PV.save(k);d.remove();done(x);});})
    .catch(function(){m.textContent="That password did not work.";});};}};
 function pvShow(x) {
-  PVL = []; PVS = {};
+  PVL = []; PVS = {}; PVF = x.fc || {};                 // PVF: the colours, when Tailwind keeps them in its protected part
   x.lists.forEach(function (l) { PVL.push(l.tag); l.s.forEach(function (s) { PVS[String(s).trim().toUpperCase()] = l.tag; }); });
   document.getElementById("pvNote").innerHTML = " Click it to open the stock on Tailwind. Its colour: green / yellow / red; lilac = no signal. Look at: <b>red but strong call</b> = Tailwind red while formula score &gt; 7 and rising; "
     + "<b>green but weak call</b> = Tailwind green while formula score &lt; 7 and falling.";
@@ -694,6 +694,7 @@ document.getElementById("fName").addEventListener("input", function () {
 // ---- Live Tailwind: when the page opens, read the current Tailwind page and refresh score, rank, (after the password) colour,
 // Karma Fund / Watchlist and the Look at flags. If it can't be read, the Step 5 numbers stay.
 var TWPAGE = "https://aikarmacapital.github.io/tailwind/";
+function twFc(x) { return x.fc !== undefined ? x.fc : PVF[String(x.s).trim()] || ""; }
 function applyTW(d) {
   var m = {}, rows = d.rows || [], n = d.n || rows.length, k = 0, i;
   for (i = 0; i < rows.length; i++) if (rows[i].s && rows[i].b) { m[String(rows[i].s).trim().toUpperCase()] = rows[i]; k++; }
@@ -703,7 +704,7 @@ function applyTW(d) {
     r.tw_n = n;
     if (x) {
       r.tw_group = x.b; r.tw_score = (x.f === undefined ? null : x.f); r.tw_rank = (x.p === undefined ? null : x.p);
-      r.tw_col = !PVL.length ? "" : {g: "Green", y: "Yellow", r: "Red"}[x.fc] || "Lilac";      // private: only after the password
+      r.tw_col = !PVL.length ? "" : {g: "Green", y: "Yellow", r: "Red"}[twFc(x)] || "Lilac";      // private: only after the password
       r.tw_new = PVS[String(r.tw_sym).trim().toUpperCase()] || "";
       if (x.mc !== null && x.mc !== undefined) r.mcap_cr = Math.round(x.mc);
     } else { r.tw_group = r.tw_score = r.tw_rank = null; r.tw_col = ""; r.tw_new = ""; }
@@ -717,7 +718,7 @@ function applyTW(d) {
     r._list = ex.concat(keep).join(" + ");
   }
   if (PVL.length) Array.prototype.forEach.call(document.getElementsByClassName("twc"), function (c) {      // "Not on the screen" table
-    var x = m[c.getAttribute("data-s").toUpperCase()]; c.textContent = x ? {g: ", green", y: ", yellow", r: ", red"}[x.fc] || "" : ""; });
+    var x = m[c.getAttribute("data-s").toUpperCase()]; c.textContent = x ? {g: ", green", y: ", yellow", r: ", red"}[twFc(x)] || "" : ""; });
   TWASOF = d.asof || d.updated || TWASOF;
   setSub(true); drawChips(); render();
 }
