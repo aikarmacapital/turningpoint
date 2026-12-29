@@ -104,7 +104,8 @@ draw();
     var d = JSON.parse(t.slice(i, j)); if (!d.px) return;
     return crypto.subtle.importKey("raw", b(k), "AES-GCM", false, ["decrypt"])
       .then(function (q) { return crypto.subtle.decrypt({name: "AES-GCM", iv: b(d.px.iv)}, q, b(d.px.ct)); })
-      .then(function () { TC = {}; d.rows.forEach(function (x) { TC[String(x.s).trim().toUpperCase()] = x.fc || ""; }); draw(); });
+      .then(function (z) { var p = JSON.parse(new TextDecoder().decode(z)).fc || {}; TC = {};      // colours: in the open on older pages, else in the protected part
+        d.rows.forEach(function (x) { TC[String(x.s).trim().toUpperCase()] = x.fc !== undefined ? x.fc : p[String(x.s).trim()] || ""; }); draw(); });
   })["catch"](function () {});
 })();
 </script></body></html>
